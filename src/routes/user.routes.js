@@ -9,7 +9,7 @@ router.route("/register").post(
     
     upload.fields([ // this is used to collect files from frontend before registering on multer
         {
-            name: "avtar",
+            name: "avatar",
             maxCount: 1
         },
         {

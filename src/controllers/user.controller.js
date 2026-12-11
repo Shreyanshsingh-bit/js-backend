@@ -21,6 +21,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
     const { fullName, email, username, password } = req.body //  req.body is given by express
     console.log("email : ", email);
+    console.log("password : ", password);
 
     if(
         [fullName, email, username, password].some((field) => field?.trim() === "")
@@ -35,6 +36,7 @@ const registerUser = asyncHandler(async (req, res) => {
         throw new ApiError(409, "User with email or username already exists")
     }
     console.log("file: ", req.files) // req.files access given by multer
+    console.log("here it ends")
 
     const avatarLocalPath = req.files?.avatar[0]?.path;
     const coverImageLocalPath = req.files?.coverImage[0]?.path;
@@ -73,3 +75,5 @@ const registerUser = asyncHandler(async (req, res) => {
 })
 
 export {registerUser}
+
+// json does not contains file data that why using form
