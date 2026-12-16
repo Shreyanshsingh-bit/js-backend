@@ -3,10 +3,11 @@ import { ApiError } from "../utils/ApiError.js"
 import { User } from "../models/user.model.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js";
+import {mongoose} from "mongoose"
 
 const generateAccessAndRefreshToken = async(userId) => {
     try{
-        const user = User.findById(userId)
+        const user = await User.findById(userId)
         const accessToken = await user.generateAccessToken()
         const refreshToken = await user.generateRefreshToken()
 
@@ -14,6 +15,7 @@ const generateAccessAndRefreshToken = async(userId) => {
         await user.save({ validateBeforeSave : false })
         return {accessToken, refreshToken}
     } catch (error){
+        console.error("TOKEN ERROR:", error);
         throw new ApiError(500, "Something went wrong while generating access and refresh token")
     }
 }
@@ -107,16 +109,16 @@ const loginUser = asyncHandler(async (req, res) => {
 
     const {username, email, password } = req.body
 
-    if(!username || !email) {
+    if(!(username || email)) {
         throw new ApiError(400, "Either username or email is required")
     }
 
-    const user = await User.findOne({  // mongoDB query
-        $or : [{username}, {email}]
-    })
+    const user = await User.findOne({  
+        $or: [{username}, {email}]
+    }) // mongoDB query
 
     if(!user) {
-        throw new ApiError(400, "user doesnt exist")
+        throw new ApiError(404, "user doesnt exist")
     }
 
     const isPasswordValid = await user.isPasswordCorrect(password)
@@ -138,8 +140,8 @@ const loginUser = asyncHandler(async (req, res) => {
 
     return res
     .status(200)
-    .cookie(accessToken(), accessToken, options)
-    .cookie(refreshToken(), refreshToken, options)
+    .cookie("accessToken" , accessToken, options)
+    .cookie("refreshToken" , refreshToken, options)
     .json(
         new ApiResponse(
             200,
